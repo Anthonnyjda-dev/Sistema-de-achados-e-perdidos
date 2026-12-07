@@ -1,144 +1,71 @@
-from package.validacoes import validar_data
+"""Entidade que representa um objeto perdido ou encontrado."""
 
-def gerar_codigo(lista_objetos, codigos_utilizados=None):
-    """Gera um código maior que todos os códigos já utilizados."""
-    maior_codigo = 0
-
-    for objeto in lista_objetos:
-        if objeto['codigo'] > maior_codigo:
-            maior_codigo = objeto['codigo']
-
-    if codigos_utilizados is not None:
-        for codigo in codigos_utilizados:
-            if codigo > maior_codigo:
-                maior_codigo = codigo
-
-    return maior_codigo + 1
+from package.validacoes import validar_data_valor
 
 
-def cadastrar_objeto(lista_objetos, codigos_utilizados=None):
-    """CADASTRA UM NOVO OBJETO NA LISTA"""
-    novo_codigo = gerar_codigo(lista_objetos, codigos_utilizados)
-    nome = input('Digite o nome do objeto: ').strip()
-    if nome == "":
-        print('Nome vazio.')
-        return
+class Objeto:
+    TIPOS = ("perdido", "encontrado")
+    STATUS = ("Procurando", "Disponível", "Devolvido")
 
-    categoria = input('Digite a categoria do objeto: ').strip()
-    if categoria == "":
-        print('Categoria vazia.')
-        return
-    descricao = input('Dê uma breve descrição do objeto: ').strip()
-    if descricao == "":
-        print('Descrição vazia.')
-        return
-    local = input('Informe o local que foi encontrado/perdido: ').strip()
-    if local == "":
-        print('Local vazio.')
-        return
+    def __init__(self, codigo, nome, categoria, descricao, local, data, tipo, responsavel):
+        for campo, valor in {
+            "nome": nome, "categoria": categoria, "descricao": descricao,
+            "local": local, "responsavel": responsavel,
+        }.items():
+            if not isinstance(valor, str) or not valor.strip():
+                raise ValueError(f"{campo.capitalize()} não pode ficar vazio.")
+        if not isinstance(tipo, str) or tipo.strip().lower() not in self.TIPOS:
+            raise ValueError("Tipo deve ser perdido ou encontrado.")
+        if not isinstance(codigo, int) or codigo < 1:
+            raise ValueError("Código inválido.")
+        validar_data_valor(data)
 
-    tipo = input('Informe o tipo, perdido ou encontrado: ').lower().strip()
-    if tipo == "":
-        print('Tipo vazio.')
-        return
-    if tipo == 'perdido': #escolhas de tipo
-        status = 'Procurando' #Atribuição de status
-    elif tipo == 'encontrado':
-        status = 'Disponível'
-    else:
-        print('Tipo inválido')
-        return
+        self._codigo = codigo
+        self.nome = nome.strip()
+        self._categoria = categoria.strip()
+        self.descricao = descricao.strip()
+        self.local = local.strip()
+        self.data = data
+        self.tipo = tipo.strip().lower()
+        self.responsavel = responsavel.strip()
+        self._status = "Procurando" if self.tipo == "perdido" else "Disponível"
 
-    data = validar_data()
+    @property
+    def codigo(self):
+        return self._codigo
 
-    responsavel = input('Digite o  nome do responsável: ').strip()
-    
-    if responsavel == '':
-        print('Responsavel vazio.')
-        return
+    @property
+    def categoria(self):
+        return self._categoria
 
-    novo_objeto = {
-        'codigo': novo_codigo,
-        'nome': nome,
-        'categoria': categoria,
-        'descricao': descricao,
-        'local': local,
-        'data': data,
-        'tipo': tipo,
-        'status': status,
-        'responsavel': responsavel
-    }
+    @property
+    def status(self):
+        return self._status
 
-    lista_objetos.append(novo_objeto)
-    if codigos_utilizados is not None:
-        codigos_utilizados.append(novo_codigo)
-    return novo_objeto
+    def atualizar_categoria(self, categoria):
+        if not isinstance(categoria, str) or not categoria.strip():
+            raise ValueError("Categoria não pode ficar vazia.")
+        self._categoria = categoria.strip()
 
-def localizar_por_codigo(lista_objetos, codigo_procurado):
-    """LOCALIZAR UM OBJETO PELO SEU CÓDIGO"""
-    for objeto in lista_objetos:
-        if objeto['codigo'] == codigo_procurado:
-            return objeto
+    def atualizar_status(self, status):
+        if self._status == "Devolvido":
+            raise ValueError("Objeto já devolvido não pode mudar de status.")
+        if status not in self.STATUS[:2]:
+            raise ValueError("Status inválido.")
+        self._status = status
 
-    return None
+    def marcar_devolvido(self):
+        if self._status == "Devolvido":
+            raise ValueError("Esse objeto já foi devolvido.")
+        self._status = "Devolvido"
 
-def listar_objetos(lista_objetos):
-    if lista_objetos == []:
-        print('Lista vazia.')
-        return
-
-    for objeto in lista_objetos:
-        print('Código: ',objeto['codigo'])
-        print('Nome: ', objeto['nome'])
-        print('Categoria: ', objeto['categoria'])
-        print('Descrição: ', objeto['descricao'])
-        print('Local: ', objeto['local'])
-        print('Data: ', objeto['data'])
-        print('Tipo: ', objeto['tipo'])
-        print('Status: ', objeto['status'])
-        print('Responsável: ', objeto['responsavel'])
-        print('-'*35)
-
-def atualizar_objeto(lista_objetos, codigo_procurado):
-    valor_busca = localizar_por_codigo(lista_objetos,codigo_procurado)
-    if valor_busca is None:
-        print('Valor não encontrado!')
-        return
-
-    opcao = input('O que deseja atualizar? 1:Categoria - 2:Status: ').strip()
-
-    if opcao == '1':
-        nova_categoria = input('Informe a nova categoria: ').strip()
-        if nova_categoria == "":
-            print('Categoria vazia')
-            return
-        valor_busca['categoria'] = nova_categoria
-        print('Categoria atualizada: ', nova_categoria)
-
-    elif opcao == '2':
-        status = ('Procurando', 'Disponível')
-        novo_status = input('Informe o novo status: ').strip().capitalize()
-        if novo_status not in status:
-            print('Status inválido.')
-            return
-        valor_busca['status'] = novo_status
-        print('Status Atualizado: ', novo_status)
-
-    else:
-        print('Opção inválida.')
-        return
-
-def remover_objeto(lista_objetos, codigo_procurado):
-    remover = localizar_por_codigo(lista_objetos, codigo_procurado)
-    if remover is None:
-        print('Valor não encontrado!')
-        return
-    remover_algo = input('Confirmar a remoção: (sim/não) ').strip().lower()
-
-    if remover_algo == 'sim':
-        lista_objetos.remove(remover)
-        print('Objeto removido com sucesso!')
-    elif remover_algo in ('nao', 'não'):
-        print('A remoção foi cancelada.')
-    else:
-        print('Resposta inválida.')
+    def __str__(self):
+        return (f"Código: {self.codigo}\n"
+                f"Nome: {self.nome}\n"
+                f"Categoria: {self.categoria}\n"
+                f"Descrição: {self.descricao}\n"
+                f"Local: {self.local}\n"
+                f"Data: {self.data}\n"
+                f"Tipo: {self.tipo}\n"
+                f"Status: {self.status}\n"
+                f"Responsável: {self.responsavel}")

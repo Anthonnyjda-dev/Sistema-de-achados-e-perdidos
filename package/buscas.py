@@ -1,58 +1,35 @@
-def buscar_por_codigo(lista_objetos, codigo):
-    for objeto in lista_objetos:
-        if objeto["codigo"] == codigo:
-            return objeto
+"""Consultas sobre os objetos cadastrados."""
 
-    return None
 
-def buscar_por_nome(lista_objetos, nome):
-    resultados = []
+class Buscador:
+    def __init__(self, objetos):
+        self._objetos = objetos
 
-    nome = nome.strip().lower()
+    def por_codigo(self, codigo):
+        return self._objetos.get(codigo)
 
-    for objeto in lista_objetos:
-        if nome in objeto["nome"].lower():
-            resultados.append(objeto)
+    def por_nome(self, nome):
+        termo = nome.strip().lower()
+        resultados = []
+        for objeto in self._objetos.values():
+            if termo in objeto.nome.lower():
+                resultados.append(objeto)
+        return resultados
 
-    return resultados
-
-def buscar_por_categoria(lista_objetos, categoria):
-    resultados = []
-
-    categoria = categoria.strip().lower()
-
-    for objeto in lista_objetos:
-        if objeto["categoria"].lower() == categoria:
-            resultados.append(objeto)
-
-    return resultados
-
-def buscar_por_local(lista_objetos, local):
-    resultados = []
-
-    local = local.strip().lower()
-
-    for objeto in lista_objetos:
-        if objeto["local"].lower() == local:
-            resultados.append(objeto)
-    return resultados
-
-def buscar_por_tipo(lista_objetos, tipo):
-    resultados = []
-
-    tipo = tipo.strip().lower()
-
-    for objeto in lista_objetos:
-        if objeto["tipo"].lower() == tipo:
-            resultados.append(objeto)
-    return resultados
-
-def buscar_por_status(lista_objetos, status):
-    resultados = []
-
-    status = status.strip().lower()
-
-    for objeto in lista_objetos:
-        if objeto["status"].lower() == status:
-            resultados.append(objeto)
-    return resultados
+    def por_campo(self, campo, valor):
+        if campo not in ("categoria", "local", "tipo", "status"):
+            raise ValueError("Campo de busca inválido.")
+        termo = valor.strip().lower()
+        resultados = []
+        for objeto in self._objetos.values():
+            if campo == "categoria":
+                texto_objeto = objeto.categoria
+            elif campo == "local":
+                texto_objeto = objeto.local
+            elif campo == "tipo":
+                texto_objeto = objeto.tipo
+            else:
+                texto_objeto = objeto.status
+            if texto_objeto.lower() == termo:
+                resultados.append(objeto)
+        return resultados

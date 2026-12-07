@@ -1,67 +1,55 @@
 # Sistema de Achados e Perdidos
 
-Este é um projeto de laboratório de programação desenvolvido em Python. A aplicação funciona em terminal e tem como finalidade principal cadastrar, pesquisar e registrar a devolução de objetos perdidos ou encontrados.
+Aplicação de terminal em Python para cadastrar, buscar e devolver objetos perdidos ou encontrados. Esta versão usa programação orientada a objetos (POO) e segue as regras do documento em `docs/Divisao_de_Tarefas_Achados_e_Perdidos 2.pdf`.
 
-## 🚀 Funcionalidades
+## Executar
 
-*   **Gestão de Cadastros:** Permite cadastrar, listar, atualizar e remover registros de objetos.
-*   **Códigos Únicos:** O sistema gera automaticamente um código único para cada objeto registrado, que nunca se repete.
-*   **Controle de Status:** Objetos perdidos iniciam com o status "Procurando", objetos encontrados iniciam como "Disponível", e após a entrega, passam para "Devolvido".
-*   **Pesquisas Inteligentes:** É possível localizar itens por código, nome (com busca parcial e sem diferenciar maiúsculas de minúsculas), categoria, local, tipo e status.
-*   **Sistema de Devolução:** Registra o nome de quem recebeu o objeto e a data exata da devolução, impedindo a entrega em duplicidade.
-*   **Relatórios e Ordenação:** Exibe estatísticas gerais de itens e permite ordenar os objetos por nome, data, categoria, local ou status.
+Requer Python 3.10 ou superior. Não há dependências externas.
 
-## 📂 Estrutura do Projeto
+```bash
+python3 main.py
+```
 
-O sistema foi modularizado para separar as responsabilidades de cada parte do código:
+Os dados ficam em memória enquanto o programa está aberto.
 
-*   `main.py`: Ponto de entrada do sistema, contendo o menu principal interativo e a integração de todos os módulos.
-*   `package/objetos.py`: Módulo responsável pela geração de códigos, cadastro, listagem, atualização e remoção dos itens.
-*   `package/buscas.py`: Concentra todas as lógicas de pesquisa de objetos.
-*   `package/devolucoes.py`: Gerencia a alteração de status e os registros de entrega.
-*   `package/relatorios.py`: Lida com a ordenação dos dados e a geração de estatísticas por categorias.
-*   `package/validacoes.py`: Centraliza o tratamento de entradas de dados, validando textos, números e datas para evitar que o programa encerre inesperadamente.
-*   `docs/PLANO_DE_TESTES.md`: Reúne os testes manuais e os resultados esperados antes da entrega.
+## Organização das classes
 
-## 🛠️ Tecnologias e Estruturas Utilizadas
+| Arquivo | Classe | Responsabilidade |
+| --- | --- | --- |
+| `package/objetos.py` | `Objeto` | Dados, validação e mudanças de categoria/status de um objeto. |
+| `package/devolucoes.py` | `Devolucao` | Dados de quem recebeu e quando. |
+| `package/sistema.py` | `SistemaAchadosPerdidos` | Cadastro, códigos únicos, remoção e devolução. |
+| `package/buscas.py` | `Buscador` | Busca por código, nome parcial, categoria, local, tipo e status. |
+| `package/relatorios.py` | `Relatorios` | Ordenação, estatísticas e contagem por categoria. |
+| `main.py` | `AplicacaoTerminal` | Menu e interação com o usuário. |
 
-Para a construção deste sistema, foram aplicados diversos conceitos fundamentais da linguagem Python:
+`package/validacoes.py` contém as funções de leitura do terminal e a validação de datas usada pelas duas classes do domínio.
 
-*   **Estruturas de Dados:** Uso intensivo de Listas para armazenar objetos, Dicionários para representar os dados de cada item, e Tuplas (utilizadas para representar as datas no formato dia, mês e ano e categorias disponíveis).
-*   **Controle de Fluxo:** Utilização de laços `while` para manter o menu ativo, `for` para percorrer os registros, além de `if` e `match/case` para o direcionamento das opções.
-*   **Tratamento de Exceções:** Uso de `try/except` para impedir que entradas inválidas quebrem a execução da aplicação.
+O projeto usa os conceitos da aula: `__init__` e `self` para criar objetos, métodos para mudar seu estado, `__str__` para exibi-los, `_atributo` com `@property` para consultar dados protegidos, `raise ValueError` para avisar entradas inválidas e composição em `SistemaAchadosPerdidos`. Não há herança porque os objetos perdidos e encontrados compartilham os mesmos dados e regras, variando apenas no tipo e no status inicial.
 
-## 💻 Como Executar
+## Regras mantidas
 
-1.  Certifique-se de ter o Python 3.10 ou superior instalado em sua máquina.
-2.  Clone este repositório ou baixe os arquivos da pasta do projeto.
-3.  Abra o terminal, navegue até o diretório do projeto e crie um ambiente virtual:
-    ```bash
-    python -m venv venv
-    ```
-4.  Ative o ambiente virtual:
-    * **Windows:**
-      ```bash
-      venv\Scripts\activate
-      ```
-    * **Linux/Mac:**
-      ```bash
-      source venv/bin/activate
-      ```
-5.  Instale as dependências necessárias:
-    ```bash
-    pip install -r requirements.txt
-    ```
-6.  Execute o arquivo principal do sistema (`python3` no Linux/Mac ou `python` no Windows):
-    ```bash
-    python3 main.py
-    ```
+- Cada cadastro recebe um código crescente que não é reutilizado após remoção.
+- Um objeto perdido começa como `Procurando`; um encontrado, como `Disponível`.
+- A entrega registra recebedor e data, muda o status para `Devolvido` e impede nova entrega.
+- Datas usam tuplas `(dia, mês, ano)` e são validadas como datas reais entre 2000 e 2100.
+- Buscas por nome aceitam trechos e ignoram diferença entre maiúsculas e minúsculas.
 
-## ✅ Testes
+## Usar as classes diretamente
 
-Antes da entrega ou apresentação, execute todos os casos descritos no [Plano de Testes](docs/PLANO_DE_TESTES.md). O documento contém os dados sugeridos, os passos de cada cenário e os resultados esperados.
+```python
+from package.sistema import SistemaAchadosPerdidos
 
-## 👥 Equipe e Prazos
+sistema = SistemaAchadosPerdidos()
+objeto = sistema.cadastrar("Chave", "Pessoal", "Chave azul", "Biblioteca",
+                           (7, 12, 2026), "encontrado", "Ana")
+print(sistema.buscas.por_nome("cha"))
+sistema.registrar_devolucao(objeto.codigo, "Bruno", (8, 12, 2026))
+print(sistema.relatorios.estatisticas())
+```
 
-*   **Desenvolvedores:** Projeto construído por um grupo de 3 integrantes, com divisão individual de tarefas.
-*   **Prazo final de entrega:** 08/10/2026.
+## Testes
+
+```bash
+python3 -m unittest discover -s tests -v
+```

@@ -1,93 +1,60 @@
-def valor_para_ordenar(objeto, campo):
-    if campo == 'data':
-        dia = objeto['data'][0]
-        mes = objeto['data'][1]
-        ano = objeto['data'][2]
-        return (ano, mes, dia)
-    return objeto[campo].lower()
+"""Ordenação e estatísticas do catálogo."""
 
+class Relatorios:
+    CAMPOS_ORDENACAO = ("nome", "data", "categoria", "local", "status")
 
-def ordenar_objetos(lista_objetos, campo):
-    campos_validos = ('nome', 'data', 'categoria', 'local', 'status')
+    def __init__(self, objetos):
+        self._objetos = objetos
 
-    if campo not in campos_validos:
-        print('Campo de ordenação inválido.')
-        return []
+    def ordenar(self, campo):
+        if campo not in self.CAMPOS_ORDENACAO:
+            raise ValueError("Campo de ordenação inválido.")
+        ordenados = list(self._objetos.values())
+        for i in range(len(ordenados)):
+            for j in range(len(ordenados) - 1 - i):
+                primeiro = ordenados[j]
+                segundo = ordenados[j + 1]
+                if campo == "data":
+                    valor_primeiro = (primeiro.data[2], primeiro.data[1], primeiro.data[0])
+                    valor_segundo = (segundo.data[2], segundo.data[1], segundo.data[0])
+                elif campo == "nome":
+                    valor_primeiro = primeiro.nome.lower()
+                    valor_segundo = segundo.nome.lower()
+                elif campo == "categoria":
+                    valor_primeiro = primeiro.categoria.lower()
+                    valor_segundo = segundo.categoria.lower()
+                elif campo == "local":
+                    valor_primeiro = primeiro.local.lower()
+                    valor_segundo = segundo.local.lower()
+                else:
+                    valor_primeiro = primeiro.status.lower()
+                    valor_segundo = segundo.status.lower()
+                if valor_primeiro > valor_segundo:
+                    ordenados[j], ordenados[j + 1] = segundo, primeiro
+        return ordenados
 
-    ordenada = []
-    for objeto in lista_objetos:
-        ordenada.append(objeto)
+    def estatisticas(self):
+        dados = {"total": len(self._objetos), "perdidos": 0,
+                 "encontrados": 0, "procurando": 0,
+                 "disponiveis": 0, "devolvidos": 0}
+        for objeto in self._objetos.values():
+            if objeto.tipo == "perdido":
+                dados["perdidos"] += 1
+            else:
+                dados["encontrados"] += 1
+            if objeto.status == "Procurando":
+                dados["procurando"] += 1
+            elif objeto.status == "Disponível":
+                dados["disponiveis"] += 1
+            else:
+                dados["devolvidos"] += 1
+        return dados
 
-    for i in range(len(ordenada)):
-        for j in range(len(ordenada) - 1 - i):
-            if valor_para_ordenar(ordenada[j], campo) > valor_para_ordenar(ordenada[j + 1], campo):
-                auxiliar = ordenada[j]
-                ordenada[j] = ordenada[j + 1]
-                ordenada[j + 1] = auxiliar
-
-    return ordenada
-
-
-def mostrar_estatisticas(lista_objetos):
-    contagem = {
-        'perdidos': 0,
-        'encontrados': 0,
-        'procurando': 0,
-        'disponiveis': 0,
-        'devolvidos': 0
-    }
-
-    for objeto in lista_objetos:
-        if objeto['tipo'] == 'perdido':
-            contagem['perdidos'] += 1
-        elif objeto['tipo'] == 'encontrado':
-            contagem['encontrados'] += 1
-
-        if objeto['status'] == 'Procurando':
-            contagem['procurando'] += 1
-        elif objeto['status'] == 'Disponível':
-            contagem['disponiveis'] += 1
-        elif objeto['status'] == 'Devolvido':
-            contagem['devolvidos'] += 1
-
-    print('\n--- ESTATÍSTICAS ---')
-    print('Total de objetos:', len(lista_objetos))
-    print('Perdidos:', contagem['perdidos'])
-    print('Encontrados:', contagem['encontrados'])
-    print('Procurando:', contagem['procurando'])
-    print('Disponíveis:', contagem['disponiveis'])
-    print('Devolvidos:', contagem['devolvidos'])
-    return contagem
-
-
-def mostrar_por_categoria(lista_objetos):
-    if lista_objetos == []:
-        print('Nenhum objeto cadastrado.')
-        return {}
-
-    por_categoria = {}
-
-    for objeto in lista_objetos:
-        categoria = objeto['categoria'].strip().lower()
-        if categoria in por_categoria:
-            por_categoria[categoria] += 1
-        else:
-            por_categoria[categoria] = 1
-
-    print('\n--- OBJETOS POR CATEGORIA ---')
-    for categoria in por_categoria:
-        print(categoria.capitalize(), ':', por_categoria[categoria])
-    return por_categoria
-
-def mostrar_devolucoes(lista_devolucoes):
-    """Mostra todas as devoluções registradas."""
-    if lista_devolucoes == []:
-        print('Nenhuma devolução registrada.')
-        return
-
-    print('\n--- DEVOLUÇÕES ---')
-    for devolucao in lista_devolucoes:
-        print('Código do objeto:', devolucao['codigo_objeto'])
-        print('Recebido por:', devolucao['recebedor'])
-        print('Data:', devolucao['data'])
-        print('-' * 35)
+    def por_categoria(self):
+        categorias = {}
+        for objeto in self._objetos.values():
+            categoria = objeto.categoria.lower()
+            if categoria not in categorias:
+                categorias[categoria] = 0
+            categorias[categoria] += 1
+        return categorias

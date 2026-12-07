@@ -1,27 +1,18 @@
-from package.validacoes import ler_texto, validar_data
-from package.buscas import buscar_por_codigo
+"""Registro de quem recebeu um objeto e quando."""
 
-def registrar_devolucao(lista_objetos, lista_devolucoes, codigo):
-    objeto = buscar_por_codigo(lista_objetos, codigo)
+from package.validacoes import validar_data_valor
 
-    if objeto is None:
-        print("Objeto não encontrado.")
-        return
 
-    if objeto["status"] == "Devolvido":
-        print("Esse objeto já foi devolvido")
-        return
+class Devolucao:
+    def __init__(self, codigo_objeto, recebedor, data):
+        if not isinstance(recebedor, str) or not recebedor.strip():
+            raise ValueError("Nome de quem recebeu não pode ficar vazio.")
+        validar_data_valor(data)
+        self.codigo_objeto = codigo_objeto
+        self.recebedor = recebedor.strip()
+        self.data = data
 
-    nome_recebedor = ler_texto("Nome de quem recebeu: ")
-    data_devolucao = validar_data()
-
-    devolucao = {
-        "codigo_objeto": codigo,
-        "recebedor": nome_recebedor,
-        "data": data_devolucao
-    }
-    lista_devolucoes.append(devolucao)
-
-    objeto["status"] = "Devolvido"
-
-    print("Devolução registrada com sucesso")
+    def __str__(self):
+        return (f"Código do objeto: {self.codigo_objeto}\n"
+                f"Recebido por: {self.recebedor}\n"
+                f"Data: {self.data}")
